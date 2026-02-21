@@ -1,12 +1,11 @@
 ﻿using Core.BPM.Application.Managers;
 using Core.BPM.Attributes;
-using Credo.Core.Shared.Library;
-using Credo.Core.Shared.Mediator;
+using MediatR;
 
 namespace MyCredo.Features.Loan.Initiating;
 
 [BpmProducer(typeof(CarPawnshopInitiated))]
-public record RequestLoanInitiate : ICommand<RequestLoanInitiateResponse>
+public record RequestLoanInitiate : IRequest<RequestLoanInitiateResponse>
 {
     public DigitalLoanProductTypeEnum ProductType { get; set; }
     public string? PromoCode { get; set; }
@@ -18,9 +17,9 @@ public record RequestLoanInitiate : ICommand<RequestLoanInitiateResponse>
     public string TraceId { get; set; }
 }
 
-public class RequestLoanInitiateHandler(BpmStore<RequestCarPawnshop, RequestLoanInitiate> manager) : ICommandHandler<RequestLoanInitiate, RequestLoanInitiateResponse>
+public class RequestLoanInitiateHandler(BpmStore<RequestCarPawnshop, RequestLoanInitiate> manager) : IRequestHandler<RequestLoanInitiate, RequestLoanInitiateResponse>
 {
-    public async Task<Result<RequestLoanInitiateResponse>> Handle(RequestLoanInitiate request, CancellationToken cancellationToken)
+    public async Task<RequestLoanInitiateResponse> Handle(RequestLoanInitiate request, CancellationToken cancellationToken)
     {
         var agg =
             await manager.StartProcess(x =>

@@ -1,6 +1,5 @@
 ﻿using Core.BPM.Application.Managers;
 using Core.BPM.Attributes;
-using Credo.Core.Shared.Library;
 using MediatR;
 using MyCredo.Features.Loan.OtpValidate;
 using MyCredo.Features.RecoveringPassword.CheckingCard;
@@ -8,9 +7,9 @@ using MyCredo.Features.RecoveringPassword.CheckingCard;
 namespace MyCredo.Features.TwoFactor;
 
 [BpmProducer(typeof(OtpValidated))]
-public record ValidateOtp(Guid DocumentId) : IRequest<Result<long>>;
+public record ValidateOtp(Guid DocumentId) : IRequest<long>;
 
-public record ValidateOtpHandler : IRequestHandler<ValidateOtp, Result<long>>
+public record ValidateOtpHandler : IRequestHandler<ValidateOtp, long>
 {
     private readonly BpmStore<TwoFactor, ValidateOtp> _bpm;
 
@@ -19,11 +18,11 @@ public record ValidateOtpHandler : IRequestHandler<ValidateOtp, Result<long>>
         _bpm = bpm;
     }
 
-    public async Task<Result<long>> Handle(ValidateOtp request, CancellationToken cancellationToken)
+    public async Task<long> Handle(ValidateOtp request, CancellationToken cancellationToken)
     {
         var processState = await _bpm.AggregateProcessStateAsync(request.DocumentId, cancellationToken);
         if (!processState.ValidateFor<ValidateOtp>())
-            return null;
+            return 0;
 
         //BL
 

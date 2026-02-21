@@ -1,15 +1,14 @@
 ﻿using Core.BPM.Attributes;
-using Credo.Core.Shared.Library;
 using MediatR;
 
 namespace MyCredo.Features.RecoveringPassword.ChallengingSecurityQuestion;
 
 [BpmProducer(typeof(SecurityQuestionValidated))]
-public record ValidateSecurityQuestion(Guid DocumentId) : IRequest<Result>;
+public record ValidateSecurityQuestion(Guid DocumentId) : IRequest<int>;
 
-public class ValidateSecurityQuestionHandler() : IRequestHandler<ValidateSecurityQuestion, Result>
+public class ValidateSecurityQuestionHandler() : IRequestHandler<ValidateSecurityQuestion, int>
 {
-    public Task<Result> Handle(ValidateSecurityQuestion request, CancellationToken cancellationToken)
+    public Task<int> Handle(ValidateSecurityQuestion request, CancellationToken cancellationToken)
     {
         throw new NotImplementedException();
     }

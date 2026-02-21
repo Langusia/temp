@@ -1,12 +1,11 @@
 ﻿using Core.BPM.Application.Managers;
 using Core.BPM.Attributes;
-using Credo.Core.Shared.Library;
-using Credo.Core.Shared.Mediator;
+using MediatR;
 
 namespace MyCredo.Features.Loan.UploadImage;
 
 [BpmProducer(typeof(UploadedImage))]
-public record UploadImage : ICommand<bool>
+public record UploadImage : IRequest<bool>
 {
     public string Image { get; set; }
     public string Extension { get; set; }
@@ -16,7 +15,7 @@ public record UploadImage : ICommand<bool>
     public Guid ProcessId { get; set; }
 };
 
-internal class UploadImageHandler : ICommandHandler<UploadImage, bool>
+internal class UploadImageHandler : IRequestHandler<UploadImage, bool>
 {
     private readonly BpmStore<RequestCarPawnshop, UploadImage> _bpm;
 
@@ -26,13 +25,13 @@ internal class UploadImageHandler : ICommandHandler<UploadImage, bool>
         _bpm = bpm;
     }
 
-    public async Task<Result<bool>> Handle(UploadImage request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(UploadImage request, CancellationToken cancellationToken)
     {
         var s = await _bpm.AggregateProcessStateAsync(request.ProcessId, cancellationToken);
 
 
         var ss = s.AppendEvent(x => x.Upload());
-        return Result.Success(true);
+        return true;
     }
 
     private async Task<bool> UploadImage(string imagePath, string userFolderPath, string image, CancellationToken cancellationToken)
